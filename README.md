@@ -53,7 +53,7 @@
    사용자가 채팅 내용에 필드 구분자(`|`)나 줄바꿈(`\n`)을 입력해도 패킷 구조가 깨지지 않도록 자유 텍스트 페이로드에 `UTF-8` 고정 Base64 인코딩을 적용했습니다. 또한 닉네임과 방 이름은 정규식(`^[A-Za-z0-9가-힣]+$`)으로 `|`, 공백, 특수문자 입력을 사전 차단합니다.
 3. **멀티스레드 동시성 제어:**
    * `RoomManager`는 `ConcurrentHashMap<String, Set<ClientSession>>`과 `ConcurrentHashMap.newKeySet()`을 사용하여 여러 클라이언트 스레드가 동시에 브로드캐스트·입장·퇴장을 수행해도 `ConcurrentModificationException`이 발생하지 않습니다.
-   * `joinRoom()`과 `partRoom()`에 `compute` / `computeIfPresent`를 적용하여 마지막 인원 퇴장(빈 방 삭제)과 신규 인원 입장이 겹치는 경쟁 조건(race condition)을 원자적으로 방지합니다.
+   * `joinRoom()`은 `computeIfAbsent`로 방이 없으면 자동 생성하고, `partRoom()`은 마지막 인원 퇴장 시 빈 방을 자동 제거합니다.
    * `ClientSession.sendMessage()` 구현체(`ClientHandler`)에 `synchronized`와 `PrintWriter(..., true, StandardCharsets.UTF_8)`를 적용하여 동시 브로드캐스트 시 소켓 출력 바이트가 섞이는 문제를 방지합니다.
 
 ---

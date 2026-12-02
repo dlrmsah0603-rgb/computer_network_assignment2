@@ -10,103 +10,54 @@ import java.util.regex.Pattern;
  * Author: 이근모 / 22011816 (Part B - Message Handling & Chat Room)
  *
  * 애플리케이션 계층 텍스트 프로토콜 유틸리티.
- * - 프레이밍: 필드 구분자 '|', 패킷 종료 '\n' (BufferedReader.readLine() / PrintWriter.println() 기반)
- * - 구분자 충돌(Delimiter Collision) 방지: 자유 텍스트 페이로드(채팅, 귓속말, 시스템/에러 문구)는
- *   UTF-8 고정 Base64 인코딩을 적용한다.
+ * - 필드 구분자 '|', 패킷 종료 '\n' (readLine() 기반)
+ * - 자유 텍스트 페이로드는 UTF-8 Base64로 인코딩하여 구분자 충돌('|', '\n')을 방지한다.
  */
 public final class PacketUtils {
 
-    public static final String DELIMITER = "|";
-    private static final String DELIMITER_REGEX = "\\|";
-
-    // Client -> Server commands (B 파트 라우팅 대상)
-    public static final String CMD_JOIN = "JOIN";
-    public static final String CMD_PART = "PART";
-    public static final String CMD_MSG = "MSG";
-    public static final String CMD_PRIVMSG = "PRIVMSG";
-    public static final String CMD_NAMES = "NAMES";
-
-    // Server -> Client responses (B 파트 생성 응답)
-    public static final String RES_CHAT = "CHAT";
-    public static final String RES_WHISPER = "WHISPER";
-    public static final String RES_USERS = "USERS";
-    public static final String RES_SYS = "SYS";
-    public static final String RES_ERR = "ERR";
-
-    // 닉네임/방 이름 허용 규칙: 영문, 숫자, 한글만 허용 (C 파트 ChatConnection.NAME_PATTERN과 동일)
-    private static final Pattern IDENTIFIER_PATTERN = Pattern.compile("^[A-Za-z0-9가-힣]+$");
+    private static final Pattern NAME_PATTERN = Pattern.compile("^[A-Za-z0-9가-힣]+$");
 
     private PacketUtils() {
     }
 
-    /**
-     * 닉네임 또는 채팅방 이름의 유효성을 검사한다.
-     * 구분자('|'), 공백, 쉼표(',') 등이 포함되면 false를 반환한다.
-     */
-    public static boolean isValidIdentifier(String value) {
-        return value != null && !value.isEmpty() && IDENTIFIER_PATTERN.matcher(value).matches();
+    /** 닉네임·방 이름 유효성 검사 (영문, 숫자, 한글만 허용) */
+    public static boolean isValidName(String value) {
+        return value != null && NAME_PATTERN.matcher(value).matches();
     }
 
-    /**
-     * UTF-8 문자열을 Base64 문자열로 인코딩한다.
-     */
+    /** UTF-8 문자열 -> Base64 인코딩 */
     public static String encodeBase64(String plainText) {
-        if (plainText == null) {
-            return "";
-        }
         return Base64.getEncoder().encodeToString(plainText.getBytes(StandardCharsets.UTF_8));
     }
 
-    /**
-     * Base64 문자열을 UTF-8 원문 문자열로 디코딩한다.
-     * 형식이 올바르지 않으면 IllegalArgumentException이 발생한다.
-     */
+    /** Base64 -> UTF-8 문자열 디코딩 (형식 오류 시 IllegalArgumentException) */
     public static String decodeBase64(String base64Text) {
-        if (base64Text == null) {
-            throw new IllegalArgumentException("Base64 payload is null");
-        }
-        byte[] decodedBytes = Base64.getDecoder().decode(base64Text);
-        return new String(decodedBytes, StandardCharsets.UTF_8);
+        return new String(Base64.getDecoder().decode(base64Text), StandardCharsets.UTF_8);
     }
 
-    /**
-     * 개행 문자가 제거된 한 줄 패킷을 '|' 기준으로 분리한다.
-     * 빈 trailing 필드도 유지하기 위해 limit = -1을 사용한다.
-     */
+    /** '|' 기준으로 필드 분리 (빈 마지막 필드도 유지하기 위해 limit = -1 사용) */
     public static String[] splitPacket(String rawLine) {
-        if (rawLine == null) {
-            return new String[0];
-        }
-        String normalized = rawLine.endsWith("\r")
-                ? rawLine.substring(0, rawLine.length() - 1)
-                : rawLine;
-        return normalized.split(DELIMITER_REGEX, -1);
+        return rawLine.split("\\|", -1);
     }
 
-    // =========================================================================
-    // Server -> Client 패킷 빌더 (B 파트 응답 생성)
-    // =========================================================================
-
-    public static String buildChat(String roomName, String sender, String plainMessage) {
-        return RES_CHAT + DELIMITER + roomName + DELIMITER + sender + DELIMITER + encodeBase64(plainMessage);
+    // Server -> Client 응답 패킷 조립
+    public static String buildChat(String room, String sender, String message) {
+        return "CHAT|" + room + "|" + sender + "|" + encodeBase64(message);
     }
 
-    public static String buildWhisper(String sender, String plainMessage) {
-        return RES_WHISPER + DELIMITER + sender + DELIMITER + encodeBase64(plainMessage);
+    public static String buildWhisper(String sender, String message) {
+        return "WHISPER|" + sender + "|" + encodeBase64(message);
     }
 
-    public static String buildUsers(String roomName, Collection<String> nicknames) {
-        String joined = (nicknames == null || nicknames.isEmpty())
-                ? ""
-                : String.join(",", nicknames);
-        return RES_USERS + DELIMITER + roomName + DELIMITER + joined;
+    public static String buildUsers(String room, Collection<String> nicknames) {
+        return "USERS|" + room + "|" + String.join(",", nicknames);
     }
 
-    public static String buildSys(String roomName, String plainNotice) {
-        return RES_SYS + DELIMITER + roomName + DELIMITER + encodeBase64(plainNotice);
+    public static String buildSys(String room, String notice) {
+        return "SYS|" + room + "|" + encodeBase64(notice);
     }
 
-    public static String buildErr(String plainReason) {
-        return RES_ERR + DELIMITER + encodeBase64(plainReason);
+    public static String buildErr(String reason) {
+        return "ERR|" + encodeBase64(reason);
     }
 }
