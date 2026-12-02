@@ -19,16 +19,14 @@ public final class PacketUtils {
     public static final String DELIMITER = "|";
     private static final String DELIMITER_REGEX = "\\|";
 
-    // Client -> Server commands
-    public static final String CMD_LOGIN = "LOGIN";
+    // Client -> Server commands (B 파트 라우팅 대상)
     public static final String CMD_JOIN = "JOIN";
     public static final String CMD_PART = "PART";
     public static final String CMD_MSG = "MSG";
     public static final String CMD_PRIVMSG = "PRIVMSG";
     public static final String CMD_NAMES = "NAMES";
 
-    // Server -> Client responses
-    public static final String RES_OK = "OK";
+    // Server -> Client responses (B 파트 생성 응답)
     public static final String RES_CHAT = "CHAT";
     public static final String RES_WHISPER = "WHISPER";
     public static final String RES_USERS = "USERS";
@@ -86,40 +84,8 @@ public final class PacketUtils {
     }
 
     // =========================================================================
-    // Client -> Server 패킷 빌더 (C 파트 공용)
+    // Server -> Client 패킷 빌더 (B 파트 응답 생성)
     // =========================================================================
-
-    public static String buildLogin(String nickname) {
-        return CMD_LOGIN + DELIMITER + nickname;
-    }
-
-    public static String buildJoin(String roomName) {
-        return CMD_JOIN + DELIMITER + roomName;
-    }
-
-    public static String buildPart(String roomName) {
-        return CMD_PART + DELIMITER + roomName;
-    }
-
-    public static String buildMsg(String roomName, String plainMessage) {
-        return CMD_MSG + DELIMITER + roomName + DELIMITER + encodeBase64(plainMessage);
-    }
-
-    public static String buildPrivMsg(String targetNickname, String plainMessage) {
-        return CMD_PRIVMSG + DELIMITER + targetNickname + DELIMITER + encodeBase64(plainMessage);
-    }
-
-    public static String buildNames(String roomName) {
-        return CMD_NAMES + DELIMITER + roomName;
-    }
-
-    // =========================================================================
-    // Server -> Client 패킷 빌더 (A, B 파트 공용)
-    // =========================================================================
-
-    public static String buildOkLogin(String nickname) {
-        return RES_OK + DELIMITER + CMD_LOGIN + DELIMITER + nickname;
-    }
 
     public static String buildChat(String roomName, String sender, String plainMessage) {
         return RES_CHAT + DELIMITER + roomName + DELIMITER + sender + DELIMITER + encodeBase64(plainMessage);

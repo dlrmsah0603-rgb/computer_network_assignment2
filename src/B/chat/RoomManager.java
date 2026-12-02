@@ -63,20 +63,6 @@ public class RoomManager {
     }
 
     /**
-     * 해당 채팅방이 현재 존재하는지 확인한다.
-     */
-    public boolean roomExists(String roomName) {
-        return rooms.containsKey(roomName);
-    }
-
-    /**
-     * 현재 활성화된 모든 채팅방 이름 목록을 반환한다.
-     */
-    public Set<String> getRoomNames() {
-        return Collections.unmodifiableSet(rooms.keySet());
-    }
-
-    /**
      * 특정 채팅방에 참여 중인 사용자 닉네임 목록을 정렬하여 반환한다.
      */
     public List<String> getUserNicknames(String roomName) {
