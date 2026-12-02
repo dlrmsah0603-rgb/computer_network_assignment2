@@ -1,6 +1,4 @@
-package server;
-
-import common.PacketUtils;
+package B.chat;
 
 import java.util.List;
 import java.util.Objects;

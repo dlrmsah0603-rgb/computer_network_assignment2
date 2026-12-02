@@ -1,4 +1,4 @@
-package common;
+package B.chat;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;

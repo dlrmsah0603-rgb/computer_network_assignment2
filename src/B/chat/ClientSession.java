@@ -1,4 +1,4 @@
-package server;
+package B.chat;
 
 /**
  * Team: 11조 (이연우, 이근모, 이성준, 김승수)
@@ -7,9 +7,9 @@ package server;
  * A 파트(ClientHandler)와 B 파트(RoomManager, MessageRouter) 간 연동 인터페이스.
  *
  * A 파트의 ClientHandler는 이 인터페이스를 구현(implements ClientSession)하고,
- * 멀티스레드 브로드캐스트 시 출력 스트림이 섞이지 않도록 sendMessage()에 반드시
- * synchronized 키워드를 적용해야 한다.
- * (또한 PrintWriter 생성 시 UTF-8과 autoFlush=true를 지정해야 한다.)
+ * 멀티스레드 브로드캐스트 시 출력 스트림이 섞이지 않도록 실제 소켓 쓰기를
+ * synchronized로 직렬화한다.
+ * Combined에서는 sendMessage()가 동기화된 deliver()에 위임하며, UTF-8과 flush()를 사용한다.
  */
 public interface ClientSession {
 
