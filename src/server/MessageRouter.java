@@ -80,7 +80,7 @@ public class MessageRouter {
         }
         String roomName = parts[1];
         if (!PacketUtils.isValidIdentifier(roomName)) {
-            sender.sendMessage(PacketUtils.buildErr("방 이름에는 영문, 숫자, 한글, '_', '-'만 사용할 수 있습니다."));
+            sender.sendMessage(PacketUtils.buildErr("방 이름에는 영문, 숫자, 한글만 사용할 수 있습니다."));
             return;
         }
 
@@ -198,10 +198,6 @@ public class MessageRouter {
         String roomName = parts[1];
         if (!PacketUtils.isValidIdentifier(roomName)) {
             sender.sendMessage(PacketUtils.buildErr("올바르지 않은 방 이름입니다."));
-            return;
-        }
-        if (!roomManager.roomExists(roomName)) {
-            sender.sendMessage(PacketUtils.buildErr("존재하지 않는 채팅방입니다: " + roomName));
             return;
         }
 

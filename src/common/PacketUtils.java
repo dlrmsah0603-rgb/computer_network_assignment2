@@ -35,8 +35,8 @@ public final class PacketUtils {
     public static final String RES_SYS = "SYS";
     public static final String RES_ERR = "ERR";
 
-    // 닉네임/방 이름 허용 규칙: 영문, 숫자, 한글, '_', '-' (구분자 '|', 공백, ',' 금지)
-    private static final Pattern IDENTIFIER_PATTERN = Pattern.compile("^[a-zA-Z0-9가-힣_-]+$");
+    // 닉네임/방 이름 허용 규칙: 영문, 숫자, 한글만 허용 (C 파트 ChatConnection.NAME_PATTERN과 동일)
+    private static final Pattern IDENTIFIER_PATTERN = Pattern.compile("^[A-Za-z0-9가-힣]+$");
 
     private PacketUtils() {
     }
